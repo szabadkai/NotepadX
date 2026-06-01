@@ -2,11 +2,20 @@ Source: notepadx
 Section: editors
 Priority: optional
 Maintainer: Levente Szabadkai <levente@szabadkai.com>
+# Built with the Debian Rust packaging toolchain (dh-cargo). The build runs
+# fully offline against the crate sources shipped by the librust-*-dev
+# packages below; nothing is vendored and the network is never accessed.
+# See debian/README.source for the offline build mechanism and for the list
+# of crates that still need to enter the archive.
 Build-Depends:
  debhelper-compat (= 13),
- cargo,
- rustc,
+ dh-cargo (>= 25),
  pkg-config,
+Build-Depends-Arch:
+ cargo:native,
+ rustc:native,
+ libstd-rust-dev,
+# System C libraries linked by the GUI, clipboard and GPU crates.
  libgtk-3-dev,
  libglib2.0-dev,
  libgdk-pixbuf-2.0-dev,
@@ -21,6 +30,52 @@ Build-Depends:
  libxcursor-dev,
  libxi-dev,
  libx11-dev,
+# Rust crate dependencies from Cargo.toml, expressed as the Debian-packaged
+# librust-*-dev crates so the build is offline and unvendored.
+ librust-winit-0.30+default-dev (>= 0.30-~~),
+ librust-glyphon-0.7+default-dev (>= 0.7-~~),
+ librust-ropey-1+default-dev (>= 1.6-~~),
+ librust-pollster-0.4+default-dev (>= 0.4-~~),
+ librust-log-0.4+default-dev (>= 0.4-~~),
+ librust-env-logger-0.11+default-dev (>= 0.11-~~),
+ librust-anyhow-1+default-dev (>= 1.0-~~),
+ librust-regex-1+std-dev (>= 1-~~),
+ librust-memmap2-0.9+default-dev (>= 0.9-~~),
+ librust-arboard-3-dev (>= 3-~~),
+ librust-rfd-0.15+default-dev (>= 0.15-~~),
+ librust-encoding-rs-0.8+default-dev (>= 0.8-~~),
+ librust-serde-1+default-dev (>= 1-~~),
+ librust-serde-1+derive-dev (>= 1-~~),
+ librust-serde-json-1+default-dev (>= 1-~~),
+ librust-png-0.17+default-dev (>= 0.17-~~),
+ librust-bytemuck-1+default-dev (>= 1.19-~~),
+ librust-bytemuck-1+derive-dev (>= 1.19-~~),
+ librust-muda-0.15+default-dev (>= 0.15-~~),
+ librust-tree-sitter-0.25+default-dev (>= 0.25-~~),
+ librust-tree-sitter-highlight-0.25+default-dev (>= 0.25-~~),
+ librust-wgpu-23+wgc-dev (>= 23-~~),
+ librust-wgpu-23+wgsl-dev (>= 23-~~),
+# Tree-sitter grammar crates enabled by the "full-syntax" feature.
+ librust-tree-sitter-javascript-0.23+default-dev (>= 0.23-~~),
+ librust-tree-sitter-typescript-0.23+default-dev (>= 0.23-~~),
+ librust-tree-sitter-python-0.23+default-dev (>= 0.23-~~),
+ librust-tree-sitter-json-0.24+default-dev (>= 0.24-~~),
+ librust-tree-sitter-html-0.23+default-dev (>= 0.23-~~),
+ librust-tree-sitter-css-0.23+default-dev (>= 0.23-~~),
+ librust-tree-sitter-toml-ng-0.7+default-dev (>= 0.7-~~),
+ librust-tree-sitter-bash-0.23+default-dev (>= 0.23-~~),
+ librust-tree-sitter-yaml-0.7+default-dev (>= 0.7-~~),
+ librust-tree-sitter-xml-0.7+default-dev (>= 0.7-~~),
+ librust-tree-sitter-rust-0.24+default-dev (>= 0.24-~~),
+ librust-tree-sitter-go-0.25+default-dev (>= 0.25-~~),
+ librust-tree-sitter-c-0.24+default-dev (>= 0.24-~~),
+ librust-tree-sitter-cpp-0.23+default-dev (>= 0.23-~~),
+ librust-tree-sitter-java-0.23+default-dev (>= 0.23-~~),
+ librust-tree-sitter-ruby-0.23+default-dev (>= 0.23-~~),
+ librust-tree-sitter-php-0.24+default-dev (>= 0.24-~~),
+ librust-tree-sitter-lua-0.5+default-dev (>= 0.5-~~),
+ librust-tree-sitter-md-0.5+default-dev (>= 0.5-~~),
+ librust-tree-sitter-zig-1+default-dev (>= 1.1-~~),
 Standards-Version: 4.7.0
 Homepage: https://github.com/szabadkai/NotepadX
 Vcs-Git: https://github.com/szabadkai/NotepadX.git
@@ -32,7 +87,10 @@ Architecture: any
 Depends:
  ${shlibs:Depends},
  ${misc:Depends},
+ ${cargo:Depends},
  fonts-jetbrains-mono,
+Built-Using: ${cargo:Built-Using}
+Static-Built-Using: ${cargo:Static-Built-Using}
 Description: Fast native text editor with GPU rendering
  NotepadX is a Rust-built text editor focused on making everyday editing
  feel immediate, even on large files, without shipping a browser runtime.

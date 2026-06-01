@@ -116,7 +116,10 @@ wgpu = { version = "23", default-features = false, features = ["dx12", "wgsl"] }
 [target.'cfg(target_os = "linux")'.dependencies]
 wgpu = { version = "23", default-features = false, features = ["wgc", "wgsl"] }
 
-[build-dependencies]
+# winres is only used by build.rs on Windows (to embed the app icon), so it is
+# declared as a Windows-only build dependency. This keeps non-Windows builds —
+# including Debian's offline dh-cargo build — free of a needless dependency.
+[target.'cfg(windows)'.build-dependencies]
 winres = "0.1"
 
 [package.metadata.bundle]

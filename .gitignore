@@ -3,6 +3,8 @@ NotepadX.app/
 .DS_Store
 homebrew-tap/
 debian/cargo_home/
+debian/cargo_registry/
+debian/cargo_out_dir/
 debian/.debhelper/
 debian/files
 debian/notepadx/

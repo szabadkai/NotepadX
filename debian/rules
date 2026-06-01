@@ -1,26 +1,32 @@
 #!/usr/bin/make -f
 
-export CARGO_HOME = $(CURDIR)/debian/cargo_home
+# Build with the Debian Rust packaging build system (dh-cargo).
+#
+# "dh --buildsystem cargo" makes dh_auto_configure run "cargo prepare-debian",
+# which links the crate sources shipped by the installed librust-*-dev
+# packages into a local registry and tells Cargo to build with --offline.
+# Nothing is vendored into the source package and the build never touches the
+# network, as required by the Debian Rust packaging policy.
 
 %:
-	dh $@
+	dh $@ --buildsystem cargo
 
+# The upstream Cargo.lock pins crates.io checksums that do not match the
+# Debian-repacked crate sources, which would abort the offline build with a
+# checksum error. Remove it so Cargo resolves against the archive registry.
+# (Cargo.lock is listed in debian/source/options so dpkg-source ignores it.)
+execute_before_dh_auto_configure:
+	rm -f Cargo.lock
+
+# Build the editor with all bundled tree-sitter grammars enabled.
 override_dh_auto_build:
-	cargo build --release --features full-syntax
+	dh_auto_build -O--buildsystem=cargo -- --features full-syntax
 
 override_dh_auto_install:
-	install -Dm755 target/release/notepadx debian/notepadx/usr/bin/notepadx
-	install -Dm644 assets/logo-256.png debian/notepadx/usr/share/icons/hicolor/256x256/apps/notepadx.png
-	install -Dm644 debian/notepadx.desktop debian/notepadx/usr/share/applications/notepadx.desktop
-	install -Dm644 debian/notepadx.1 debian/notepadx/usr/share/man/man1/notepadx.1
+	dh_auto_install -O--buildsystem=cargo -- --features full-syntax
+	install -Dm644 assets/logo-256.png \
+		debian/notepadx/usr/share/icons/hicolor/256x256/apps/notepadx.png
 
 override_dh_auto_test:
-	# Tests require a display server; skip in packaging builds
-	true
-
-override_dh_auto_clean:
-	cargo clean || true
-	rm -rf $(CARGO_HOME)
-
-override_dh_shlibdeps:
-	dh_shlibdeps -l/usr/lib/x86_64-linux-gnu
+	# The test suite needs a display server and a GPU; skip during packaging.
+	:

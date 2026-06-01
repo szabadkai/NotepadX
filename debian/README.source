@@ -1,0 +1,51 @@
+NotepadX for Debian
+===================
+
+Offline, unvendored build
+-------------------------
+This package is built with the Debian Rust packaging toolchain (dh-cargo).
+debian/rules uses "dh --buildsystem cargo", so dh_auto_configure runs
+"cargo prepare-debian". That command links the crate sources shipped by the
+installed librust-*-dev packages into a local registry under
+debian/cargo_registry/ and configures Cargo to build with --offline.
+
+Consequences:
+  * No Rust dependencies are vendored into the source package.
+  * The build never accesses the network.
+  * Every crate in Cargo.toml must be available in the Debian archive as a
+    librust-<crate>-<version>-dev package. Those are listed in
+    Build-Depends-Arch in debian/control.
+
+The upstream Cargo.lock is removed before the build (see debian/rules)
+because it pins crates.io checksums that do not match the Debian-repacked
+crate sources. It is listed in debian/source/options (extend-diff-ignore)
+so dpkg-source does not flag its removal.
+
+Dependencies not yet in the Debian archive
+-------------------------------------------
+The following crates that NotepadX requires are NOT yet packaged in Debian.
+They must be introduced first (via the Debian Rust team / debcargo-conf)
+before this package can build in a clean archive environment such as sbuild:
+
+  * wgpu            - GPU rendering backend (core, no substitute)
+  * glyphon         - GPU text shaping/layout (core, no substitute)
+  * rfd             - native file-open/save dialogs
+  * muda            - native application menus
+  * arboard         - clipboard access
+  * the tree-sitter language grammar crates enabled by the "full-syntax"
+    feature: tree-sitter-javascript, tree-sitter-typescript,
+    tree-sitter-python, tree-sitter-json, tree-sitter-html, tree-sitter-css,
+    tree-sitter-toml-ng, tree-sitter-bash, tree-sitter-yaml, tree-sitter-xml,
+    tree-sitter-rust, tree-sitter-go, tree-sitter-c, tree-sitter-cpp,
+    tree-sitter-java, tree-sitter-ruby, tree-sitter-php, tree-sitter-lua,
+    tree-sitter-md, tree-sitter-zig
+
+Crates already available in Debian include winit, ropey, regex, serde,
+serde_json, log, env_logger, anyhow, memmap2, encoding_rs, png, bytemuck,
+pollster, tree-sitter and tree-sitter-highlight.
+
+When the missing crates land in the archive, regenerate the exact versioned
+build-dependency names with "debcargo deb-dependencies Cargo.toml" (or
+cargo-debstatus) and reconcile them against debian/control.
+
+ -- Levente Szabadkai <levente@szabadkai.com>
